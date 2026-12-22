@@ -4,7 +4,10 @@
 // Usage: node backend/migrate/rewrite-urls.mjs
 import { execSync } from "node:child_process";
 
-const OLD = process.env.OLD_SUPABASE_URL || "https://jfizzduvmzavtqwzqacy.supabase.co";
+// Comma se kai purane URL de sakte ho. Default: purana + abhi wala Pixelgram project.
+const OLD_LIST = (process.env.OLD_SUPABASE_URL ||
+  "https://ojctcqahhkdehtgffzvx.supabase.co,https://jfizzduvmzavtqwzqacy.supabase.co")
+  .split(",").map((s) => s.trim().replace(/\/+$/, "")).filter(Boolean);
 const NEW = process.env.NEW_SUPABASE_URL;
 const DB = process.env.NEW_DB_URL; // postgresql://postgres:PASS@localhost:5432/postgres
 
@@ -13,6 +16,7 @@ if (!NEW || !DB) {
   process.exit(1);
 }
 
+for (const OLD of OLD_LIST) {
 const sql = `
 do $$
 declare r record;
@@ -31,4 +35,5 @@ end $$;
 
 console.log(`Rewriting ${OLD} -> ${NEW} in all public text columns...`);
 execSync(`psql "${DB}" -v ON_ERROR_STOP=1`, { input: sql, stdio: ["pipe", "inherit", "inherit"] });
+}
 console.log("Done.");

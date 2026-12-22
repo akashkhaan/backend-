@@ -5,6 +5,10 @@ set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 MIGRATIONS_DIR="$REPO_DIR/supabase/migrations"
+# Dusri jagah bhi dekho (install.sh app repo /opt/pixelgram/repo me clone karta hai)
+for d in "$MIGRATIONS_DIR" /opt/pixelgram/repo/supabase/migrations /opt/pixelgram/supabase/migrations; do
+  if [[ -d "$d" ]]; then MIGRATIONS_DIR="$d"; break; fi
+done
 DOCKER_DIR="/opt/pixelgram/docker"
 
 if [[ ! -d "$MIGRATIONS_DIR" ]]; then
@@ -14,7 +18,8 @@ fi
 
 POSTGRES_PASSWORD=$(grep '^POSTGRES_PASSWORD=' "$DOCKER_DIR/.env" | cut -d= -f2-)
 
-echo "==> Migrations apply ho rahe hain (27 files)..."
+COUNT=$(ls "$MIGRATIONS_DIR"/*.sql | wc -l)
+echo "==> Migrations apply ho rahe hain (${COUNT} files, $MIGRATIONS_DIR)..."
 for f in $(ls "$MIGRATIONS_DIR"/*.sql | sort); do
   name=$(basename "$f")
   echo "  -> $name"

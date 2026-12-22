@@ -60,3 +60,22 @@ Website ka admin panel (src/pages/admin/) waisa hi kaam karega —
 ```bash
 bash /opt/pixelgram/backend/health.sh api.yourdomain.com
 ```
+
+## Naye updates (setup aur safety)
+
+- `install.sh` ab app repo (`Ar-pixelgram`) khud `/opt/pixelgram/repo` me clone karta hai —
+  45 migrations aur 18 edge functions wahin se aate hain.
+- `--site https://pixelgram.cv` (default) — login/redirect website par jaata hai, API domain par nahi.
+- Saare secrets (JWT, Vault, Realtime, Logflare, MinIO, dashboard) Supabase ke official
+  `utils/generate-keys.sh` se naye bante hain — koi demo/default key nahi rehti.
+- `.env.production` ki bhari hui values install ke time `.env` me apne aap merge ho jaati hain.
+- Gateway (8000) aur database pooler (5432/6543) sirf server ke andar — bahar sirf Caddy (80/443).
+- **Studio (database UI):** `https://api.yourdomain.com` kholo, username/password
+  `/opt/pixelgram/docker/.env` ke `DASHBOARD_USERNAME` / `DASHBOARD_PASSWORD`.
+- **Admin panel:** website par `arpixelgram@gmail.com` se login — waise hi jaise abhi.
+- `b2-media`, calls (TURN), Resend, Twilio, WhatsApp ke secrets `.env.production` me add karne ki jagah bana di hai.
+- `rewrite-urls.mjs` default me dono purane Supabase URL (`ojctcqahhkdehtgffzvx`, `jfizzduvmzavtqwzqacy`) badalta hai.
+- `dump-old.sh` me pg_dump na ho to Docker wala pg_dump 17 use hota hai.
+- `backup.sh` me optional offsite copy (`BACKUP_RCLONE_REMOTE`, rclone) — server jaye to bhi backup bache.
+- Email signup confirmation ke liye `.env` me SMTP (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`...) bharna hoga,
+  warna `ENABLE_EMAIL_AUTOCONFIRM=true` rakho.

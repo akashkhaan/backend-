@@ -12,7 +12,19 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
-      - kong
+      - api-gw
+
+  # API gateway sirf server ke andar (Caddy HTTPS se bahar deta hai).
+  # Docker ufw firewall ko bypass karta hai, isliye port localhost par bandh.
+  api-gw:
+    ports: !override
+      - "127.0.0.1:8000:8000"
+
+  # Database pooler bhi bahar expose mat karo
+  supavisor:
+    ports: !override
+      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:6543:6543"
 
   # Edge functions: JWT verify off (hum functions ke andar khud auth check karte hain)
   functions:
@@ -26,6 +38,28 @@ services:
       TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
       TWILIO_MESSAGE_SERVICE_SID: ${TWILIO_MESSAGE_SERVICE_SID:-}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM: ${RESEND_FROM:-}
+      TWILIO_FROM_NUMBER: ${TWILIO_FROM_NUMBER:-}
+      # B2 + Cloudflare media (b2-media function)
+      B2_KEY_ID: ${B2_KEY_ID:-}
+      B2_APPLICATION_KEY: ${B2_APPLICATION_KEY:-}
+      B2_BUCKET_NAME: ${B2_BUCKET_NAME:-}
+      B2_ENDPOINT: ${B2_ENDPOINT:-}
+      B2_CLEANUP_TOKEN: ${B2_CLEANUP_TOKEN:-}
+      MEDIA_EDGE_TOKEN: ${MEDIA_EDGE_TOKEN:-}
+      # Calls (TURN servers — get-ice-servers function)
+      CF_TURN_KEY_ID: ${CF_TURN_KEY_ID:-}
+      CF_TURN_KEY_API_TOKEN: ${CF_TURN_KEY_API_TOKEN:-}
+      METERED_TURN_API_KEY: ${METERED_TURN_API_KEY:-}
+      METERED_TURN_DOMAIN: ${METERED_TURN_DOMAIN:-}
+      TURN_URLS: ${TURN_URLS:-}
+      TURN_USERNAME: ${TURN_USERNAME:-}
+      TURN_CREDENTIAL: ${TURN_CREDENTIAL:-}
+      # WhatsApp OTP (optional)
+      WHATSAPP_TOKEN: ${WHATSAPP_TOKEN:-}
+      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      WHATSAPP_TEMPLATE_NAME: ${WHATSAPP_TEMPLATE_NAME:-}
+      WHATSAPP_TEMPLATE_LANG: ${WHATSAPP_TEMPLATE_LANG:-}
 
   # DB port bahar expose mat karo — sirf internal
   db:
